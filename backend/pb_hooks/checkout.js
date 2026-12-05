@@ -40,7 +40,7 @@ exports.create = function(e) {
   if (!/^[a-zA-Z0-9-]{32,64}$/.test(key)) throw new BadRequestError('Invalid checkout key');
   var b = validate(body);
   var event = require(__hooks+'/tickets.js').eventBySlug(b.event_id);
-  if (!event.enabled || Date.parse(event.starts_at)<=Date.now()) throw new BadRequestError('Event is not on sale');
+  if (!require(__hooks+'/payment_config.js').eventOnSale(event)) throw new BadRequestError('Event is not on sale');
   reconcileExpired();
   var hash = $security.sha256(JSON.stringify(b));
   var order;

@@ -64,6 +64,10 @@ docker compose --env-file staging/.env -f docker-compose.yml -f staging/compose.
   are rejected. The webhook is `/api/events/stripe-webhook`; checkout sessions are
   verified server-side before named tickets are issued. The API keeps its normal
   PocketBase access rules; private pages require the existing admin session.
+- `STAGING_ALLOW_PAST_CHECKOUT=true` lets Natali repeat the purchase of an enabled
+  event after its date. This applies only to `APP_ENV=staging` with Stripe test
+  keys. Production still closes checkout when the event starts. Disabled events
+  and capacity limits remain enforced, and existing event dates/tickets stay intact.
 - Public tickets have an opaque link, QR and calendar file. The guest register
   supports search, manual/QR check-in and detection of already-used tickets.
 - An accidental arrival can be undone from the guest row or immediately after a

@@ -8,7 +8,13 @@ exports.config=function() {
     (live && (!/^https:\/\//.test(origin) || !/^whsec_\S+$/.test(secret) || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(owner)))) {
     throw new ApiError(503,'Checkout unavailable');
   }
-  return {key:key,origin:origin,live:live,owner:owner};
+  return {key:key,origin:origin,live:live,owner:owner,
+    allowPastCheckout:!live && $os.getenv('APP_ENV')==='staging' && $os.getenv('STAGING_ALLOW_PAST_CHECKOUT')==='true'};
+};
+// Rehearse an existing event in Sandbox without changing dates or issued tickets.
+exports.eventOnSale=function(event) {
+  var cfg=exports.config(),starts=Date.parse(event.starts_at);
+  return event.enabled && Number.isFinite(starts) && (starts>Date.now() || cfg.allowPastCheckout);
 };
 exports.assertMode=function(object) {
   if(!object || object.livemode!==exports.config().live)throw new ApiError(502,'Unexpected payment mode');

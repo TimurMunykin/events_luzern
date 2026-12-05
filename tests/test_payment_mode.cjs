@@ -71,3 +71,20 @@ test('provider objects with the wrong mode cannot fulfill or refund orders',()=>
     for(const object of [{livemode:!live},{},null])assert.throws(()=>settings.assertMode(object),error=>error.status===502);
   }
 });
+test('past-event checkout is opt-in and limited to staging Sandbox',()=>{
+  const past={enabled:true,starts_at:'2020-01-01T10:00:00Z'};
+  const future={enabled:true,starts_at:new Date(Date.now()+86400000).toISOString()};
+  for(const [env,allowPast] of [
+    [testEnv,false],
+    [{...testEnv,STAGING_ALLOW_PAST_CHECKOUT:'true'},true],
+    [{...testEnv,APP_ENV:'development',STAGING_ALLOW_PAST_CHECKOUT:'true'},false],
+    [{...liveEnv,STAGING_ALLOW_PAST_CHECKOUT:'true'},false]
+  ]) {
+    const {settings}=runtime(env);
+    assert.equal(settings.eventOnSale(past),allowPast);
+    assert.equal(settings.eventOnSale(future),true);
+    assert.equal(settings.eventOnSale({...past,enabled:false}),false);
+    assert.equal(settings.eventOnSale({...future,enabled:false}),false);
+    assert.equal(settings.eventOnSale({...past,starts_at:'not a date'}),false);
+  }
+});

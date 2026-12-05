@@ -12,6 +12,7 @@ services:
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:?}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:?}
       CHECKOUT_ENABLED: 'true'
+      STAGING_ALLOW_PAST_CHECKOUT: 'true'
       REQUEST_NOTIFY_TO: owner@events-luzern.test
       CHECKOUT_NOTIFY_TO: owner@events-luzern.test
       TICKET_STAFF_PASSWORD: ${TICKET_STAFF_PASSWORD:?}
