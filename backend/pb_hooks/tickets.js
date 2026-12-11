@@ -94,6 +94,27 @@ exports.calendar=function(e) {
   return e.blob(200,'text/calendar; charset=utf-8',calendar(data.event,data.order.getString('language')));
 };
 function presentation() {return require('/pb/prototypes/assets/ticketing-v22d/presentation.js');}
+function documentData(order,ticket,event) {
+  return {name:ticket.getString('name'),number:number(ticket),event:event,language:order.getString('language'),
+    status:status(order,ticket),checked_in:ticket.getString('checked_in'),url:ticketURL(ticket)};
+}
+function pdfFilename(ticket) {return 'Events-Luzern-'+number(ticket)+'.pdf';}
+function pdfBytes(data) {
+  var input=$filesystem.fileFromBytes(JSON.stringify(data),'ticket.json').reader.open();
+  try {
+    var render=$os.cmd('/usr/bin/node',__hooks+'/ticket_pdf.cjs','/pb/prototypes/assets');
+    render.stdin=input;
+    return render.output();
+  } finally {input.close();}
+}
+exports.pdf=function(e) {
+  noStore(e);
+  var data=publicTicket(e.request.pathValue('token'));
+  if(!valid(data.order,data.ticket))throw new ApiError(410,'Ticket refunded');
+  var pdf=pdfBytes(documentData(data.order,data.ticket,data.event));
+  e.response.header().set('Content-Disposition','attachment; filename="'+pdfFilename(data.ticket)+'"');
+  return e.blob(200,'application/pdf',pdf);
+};
 function escape(s) {return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');}
 function sendTickets(order,tickets,address,reminder,messageKey,includeTotal) {
   if(!tickets.length)return;
