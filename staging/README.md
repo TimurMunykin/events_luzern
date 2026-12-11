@@ -39,11 +39,11 @@ It survives production Git updates; it does not freeze production's routes.
 Do not replace production application files or select a public version to deploy staging.
 
 The root page uses the normal PocketBase renderer with `APP_ENV=staging` and
-`STAGING_SITE_VERSION=aurora-v22i.html`. No `site_config.current_version` is changed.
+`STAGING_SITE_VERSION=aurora-v22j.html`. No `site_config.current_version` is changed.
 The gallery and its existing controls remain available to Natali.
 
-RE:FRESH 2.0 is archived on the current page. While the next event is being
-prepared, its original purchase form remains available for Sandbox rehearsals
+RE:FRESH 2.0 is archived on the current page. Its original purchase form
+remains available for Sandbox rehearsals
 at `/prototypes/aurora-v22h.html#refresh-2-0`; payment results still use the normal
 root page and the same ticket system.
 
